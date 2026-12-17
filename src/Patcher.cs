@@ -22,6 +22,29 @@ namespace BigRaceLanPatcher
         // Dialoge des Spiels (Head-To-Head-Auswahl, Lobby) nicht hinter dem Vollbild verschwinden.
         const string DdrawMarker = "Angepasst vom Big Race USA LAN-Patcher";
 
+        // Optik wie der LAN-Launcher (Asphalt, Gelb, Rot)
+        static readonly Color Asphalt = Color.FromArgb(18, 19, 23);
+        static readonly Color PanelCol = Color.FromArgb(32, 34, 41);
+        static readonly Color Yellow = Color.FromArgb(255, 200, 30);
+        static readonly Color Red = Color.FromArgb(214, 36, 42);
+        static readonly Color Grey = Color.FromArgb(150, 155, 165);
+        static readonly Color Line = Color.FromArgb(70, 74, 85);
+
+        static string FontOr(string wanted, string fallback)
+        {
+            using (var f = new Font(wanted, 10f)) return string.Equals(f.Name, wanted, StringComparison.OrdinalIgnoreCase) ? wanted : fallback;
+        }
+
+        static void StyleButton(Button b, Color back, Color fore)
+        {
+            b.FlatStyle = FlatStyle.Flat;
+            b.BackColor = back;
+            b.ForeColor = fore;
+            b.FlatAppearance.BorderColor = Line;
+            b.UseVisualStyleBackColor = false;
+            b.Cursor = Cursors.Hand;
+        }
+
         TextBox gameDirBox;
         CheckBox setPrivateBox;
         Button applyButton, removeButton, browseButton;
@@ -31,15 +54,19 @@ namespace BigRaceLanPatcher
         public MainForm()
         {
             Text = "Big Race USA - LAN-Patcher";
-            Font = new Font("Segoe UI", 9.5f);
+            Font = new Font(FontOr("Bahnschrift", "Segoe UI"), 10f);
+            BackColor = Asphalt;
+            ForeColor = Color.Gainsboro;
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(640, 600);
             MinimumSize = new Size(560, 520);
             StartPosition = FormStartPosition.CenterScreen;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14, 10, 14, 12) };
-            for (int i = 0; i < 6; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(14, 10, 14, 12), BackColor = Asphalt };
+            layout.Controls.Add(new Label { Text = "BIG RACE USA  –  LAN-PATCHER", AutoSize = true, ForeColor = Yellow,
+                Font = new Font(FontOr("Impact", "Arial Black"), 20f, FontStyle.Italic), Margin = new Padding(0, 0, 0, 8) });
+            for (int i = 0; i < 7; i++) layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(layout);
 
@@ -60,10 +87,11 @@ namespace BigRaceLanPatcher
             dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             dirRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             dirRow.Margin = new Padding(0, 6, 0, 0);
-            dirRow.Controls.Add(new Label { Text = "Spielordner:", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 6, 0) });
-            gameDirBox = new TextBox { Dock = DockStyle.Fill, Text = FindGameDir() };
+            dirRow.Controls.Add(new Label { Text = "SPIELORDNER", ForeColor = Grey, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 6, 0) });
+            gameDirBox = new TextBox { Dock = DockStyle.Fill, Text = FindGameDir(), BackColor = PanelCol, ForeColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
             dirRow.Controls.Add(gameDirBox);
             browseButton = new Button { Text = "Durchsuchen...", AutoSize = true };
+            StyleButton(browseButton, PanelCol, Yellow);
             browseButton.Click += delegate { Browse(); };
             dirRow.Controls.Add(browseButton);
             layout.Controls.Add(dirRow);
@@ -73,6 +101,7 @@ namespace BigRaceLanPatcher
                 Text = "Netzwerk auf „Privat“ stellen, falls es „Öffentlich“ ist",
                 Checked = true,
                 AutoSize = true,
+                ForeColor = Color.Gainsboro,
                 Margin = new Padding(0, 6, 0, 0)
             };
             layout.Controls.Add(setPrivateBox);
@@ -81,8 +110,11 @@ namespace BigRaceLanPatcher
             // Aktionen
             var actions = new FlowLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, WrapContents = true, Margin = new Padding(0, 0, 0, 6) };
             applyButton = new Button { Text = "Patch anwenden", AutoSize = true, Padding = new Padding(10, 4, 10, 4), Font = new Font(Font, FontStyle.Bold) };
+            StyleButton(applyButton, Red, Color.White);
+            applyButton.FlatAppearance.BorderColor = Red;
             applyButton.Click += delegate { RunFix(false); };
             removeButton = new Button { Text = "Patch entfernen", AutoSize = true, Padding = new Padding(6, 4, 6, 4) };
+            StyleButton(removeButton, PanelCol, Yellow);
             removeButton.Click += delegate { RunFix(true); };
             actions.Controls.Add(applyButton);
             actions.Controls.Add(removeButton);
@@ -92,7 +124,7 @@ namespace BigRaceLanPatcher
             {
                 Dock = DockStyle.Fill,
                 ReadOnly = true,
-                BackColor = Color.FromArgb(24, 24, 28),
+                BackColor = PanelCol,
                 ForeColor = Color.Gainsboro,
                 Font = new Font("Consolas", 9.5f),
                 BorderStyle = BorderStyle.None,
@@ -107,9 +139,9 @@ namespace BigRaceLanPatcher
         Control Section(string title, params string[] points)
         {
             var box = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Margin = new Padding(0, 0, 0, 10), Dock = DockStyle.Fill };
-            box.Controls.Add(new Label { Text = title, AutoSize = true, Font = new Font(Font.FontFamily, 11f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 2) });
+            box.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = Yellow, Font = new Font(Font.FontFamily, 11f, FontStyle.Bold), Margin = new Padding(0, 0, 0, 2) });
             foreach (string p in points)
-                box.Controls.Add(new Label { Text = "•  " + p, AutoSize = true, Margin = new Padding(6, 1, 0, 1) });
+                box.Controls.Add(new Label { Text = "•  " + p, AutoSize = true, ForeColor = Color.Gainsboro, Margin = new Padding(6, 1, 0, 1) });
             return box;
         }
 
@@ -412,7 +444,7 @@ namespace BigRaceLanPatcher
             if (line.Contains("[OK]")) c = Color.LightGreen;
             else if (line.Contains("[!!]")) c = Color.Orange;
             else if (line.Contains("FEHLER")) c = Color.Tomato;
-            else if (line.StartsWith("==")) c = Color.DeepSkyBlue;
+            else if (line.StartsWith("==")) c = Yellow;
             else if (line.Contains("LAN-IP DIESES PCs")) c = Color.White;
             log.SelectionStart = log.TextLength;
             log.SelectionLength = 0;
