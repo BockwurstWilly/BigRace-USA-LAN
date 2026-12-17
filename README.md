@@ -1,5 +1,7 @@
 # Pro Pinball – Big Race USA: LAN Patch
 
+Made by BockwurstWilly using generative AI
+
 Head-to-head over your home network on Windows 10/11 – without DirectPlay trouble.
 
 Tested with the GOG release. The game itself is not included. The patcher and the launcher speak German; the steps below explain every button.
